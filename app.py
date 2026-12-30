@@ -319,7 +319,7 @@ class EncryptionWebHandler(BaseHTTPRequestHandler):
             )
             return
 
-        if path_only == "/":
+        if path_only in {"/", "/index.html", "/app.py"}:
             file_path = WEB_DIR / "index.html"
         else:
             rel = path_only.lstrip("/")
