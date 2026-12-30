@@ -394,7 +394,8 @@ class EncryptionWebHandler(BaseHTTPRequestHandler):
 
 
 # Top-level entrypoint required by Vercel's Python runtime
-handler = EncryptionWebHandler
+class handler(EncryptionWebHandler):
+    """Vercel serverless HTTP handler."""
 
 
 def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
