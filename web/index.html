@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Encryption &amp; Decryption Tool — Cybersecurity Project</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>VaultCrypt</h1>
+          <p class="subtitle">File Encryption &amp; Decryption Tool</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span class="badge badge-accent">Fernet: AES-128-CBC + HMAC</span>
+        <span class="badge">SHA-256 Verified</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">BCA Internship Project &bull; Cybersecurity &ndash; Cryptography and Data Security</p>
+      <h2>Protect any file with authenticated symmetric encryption.</h2>
+      <p class="hero-copy">
+        Generate a secret key, encrypt files into unreadable <code>.enc</code> ciphertext, decrypt them back with the matching key,
+        and verify byte-for-byte restoration using SHA-256 checksums.
+      </p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Tool Sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="key">1. Key Manager</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="encrypt">2. Encrypt File</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="decrypt">3. Decrypt File</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="verify">4. Verify Integrity</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="demo">5. Live Demo</button>
+    </nav>
+
+    <!-- TAB 1: KEY MANAGER -->
+    <section id="tab-key" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Generate or Load Secret Key</h3>
+          <p>Fernet keys are URL-safe base64-encoded 32-byte secrets used for both encryption and decryption.</p>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-generate-key" class="btn btn-primary">Generate New Key</button>
+          <label class="btn btn-secondary file-trigger">
+            Load Existing .key File
+            <input id="input-load-key-file" type="file" accept=".key,.txt" hidden />
+          </label>
+        </div>
+
+        <div class="field-group">
+          <label for="active-key-text">Active Secret Key (shared across Encrypt &amp; Decrypt tabs)</label>
+          <textarea id="active-key-text" rows="2" placeholder="Click 'Generate New Key' or paste a valid Fernet key here..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-copy-key" class="btn btn-ghost" disabled>Copy Key</button>
+          <button id="btn-download-key" class="btn btn-ghost" disabled>Download secret.key</button>
+        </div>
+
+        <div id="key-status" class="status-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENCRYPT FILE -->
+    <section id="tab-encrypt" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Encrypt a File</h3>
+          <p>Select any file (text, PDF, image, binary) to produce an encrypted <code>.enc</code> file and a <code>.sha256</code> checksum file.</p>
+        </div>
+
+        <label class="dropzone" for="encrypt-file-input" id="encrypt-dropzone">
+          <input id="encrypt-file-input" type="file" hidden />
+          <span class="dropzone-title">Click to choose a file or drag &amp; drop here</span>
+          <span class="dropzone-meta" id="encrypt-file-meta">No file selected (max 25 MB)</span>
+        </label>
+
+        <div class="field-group">
+          <label for="encrypt-key-input">Encryption Key</label>
+          <div class="inline-field">
+            <input id="encrypt-key-input" type="text" placeholder="Uses Active Key automatically — or paste / upload a .key file" />
+            <label class="btn btn-secondary file-trigger">
+              Upload .key
+              <input id="encrypt-key-file" type="file" accept=".key,.txt" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-encrypt" class="btn btn-primary">Encrypt File</button>
+          <button id="btn-encrypt-gen-key" class="btn btn-secondary">Generate &amp; Use New Key</button>
+        </div>
+
+        <div id="encrypt-status" class="status-box hidden"></div>
+
+        <div id="encrypt-result" class="result-card hidden">
+          <h4>Encryption Complete</h4>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Original File</span>
+              <span class="meta-value" id="enc-orig-name">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Encrypted Size</span>
+              <span class="meta-value" id="enc-size">—</span>
+            </div>
+          </div>
+          <div class="code-block">
+            <span class="code-label">Original SHA-256 Checksum</span>
+            <code id="enc-sha256">—</code>
+          </div>
+          <div class="code-block">
+            <span class="code-label">Ciphertext Preview (unreadable without key)</span>
+            <code id="enc-preview">—</code>
+          </div>
+          <div class="btn-row">
+            <button id="btn-download-enc" class="btn btn-primary">Download .enc File</button>
+            <button id="btn-download-sha" class="btn btn-secondary">Download .sha256 Checksum</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DECRYPT FILE -->
+    <section id="tab-decrypt" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Decrypt an Encrypted File</h3>
+          <p>Upload a <code>.enc</code> file and provide the matching <code>.key</code>. Wrong keys are rejected cleanly via HMAC-SHA256 verification.</p>
+        </div>
+
+        <label class="dropzone" for="decrypt-file-input" id="decrypt-dropzone">
+          <input id="decrypt-file-input" type="file" hidden />
+          <span class="dropzone-title">Click to choose an encrypted (.enc) file or drag &amp; drop</span>
+          <span class="dropzone-meta" id="decrypt-file-meta">No file selected</span>
+        </label>
+
+        <div class="field-group">
+          <label for="decrypt-key-input">Decryption Key</label>
+          <div class="inline-field">
+            <input id="decrypt-key-input" type="text" placeholder="Uses Active Key automatically — or paste / upload a .key file" />
+            <label class="btn btn-secondary file-trigger">
+              Upload .key
+              <input id="decrypt-key-file" type="file" accept=".key,.txt" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-decrypt" class="btn btn-primary">Decrypt File</button>
+        </div>
+
+        <div id="decrypt-status" class="status-box hidden"></div>
+
+        <div id="decrypt-result" class="result-card hidden">
+          <h4>Decryption Successful</h4>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Restored Filename</span>
+              <span class="meta-value" id="dec-name">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Restored Size</span>
+              <span class="meta-value" id="dec-size">—</span>
+            </div>
+          </div>
+          <div class="code-block">
+            <span class="code-label">Decrypted SHA-256 Checksum</span>
+            <code id="dec-sha256">—</code>
+          </div>
+          <div id="dec-preview-wrap" class="code-block hidden">
+            <span class="code-label">Restored Text Preview</span>
+            <pre id="dec-preview"></pre>
+          </div>
+          <div class="btn-row">
+            <button id="btn-download-dec" class="btn btn-primary">Download Restored File</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VERIFY INTEGRITY -->
+    <section id="tab-verify" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Verify File Integrity (SHA-256)</h3>
+          <p>Compare the original file (or its <code>.sha256</code> sidecar file) against the decrypted file to confirm byte-for-byte restoration.</p>
+        </div>
+
+        <div class="two-col">
+          <label class="dropzone" for="verify-first-input" id="verify-first-dropzone">
+            <input id="verify-first-input" type="file" hidden />
+            <span class="dropzone-title">Original File or .sha256</span>
+            <span class="dropzone-meta" id="verify-first-meta">No file selected</span>
+          </label>
+
+          <label class="dropzone" for="verify-second-input" id="verify-second-dropzone">
+            <input id="verify-second-input" type="file" hidden />
+            <span class="dropzone-title">Decrypted File</span>
+            <span class="dropzone-meta" id="verify-second-meta">No file selected</span>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-verify" class="btn btn-primary">Compare SHA-256 Checksums</button>
+        </div>
+
+        <div id="verify-status" class="status-box hidden"></div>
+
+        <div id="verify-result" class="result-card hidden">
+          <div class="result-headline">
+            <h4 id="verify-badge-text">Integrity Check</h4>
+            <span id="verify-pill" class="pill">—</span>
+          </div>
+          <div class="code-block">
+            <span class="code-label" id="verify-hash-1-label">Original SHA-256</span>
+            <code id="verify-hash-1">—</code>
+          </div>
+          <div class="code-block">
+            <span class="code-label">Decrypted SHA-256</span>
+            <code id="verify-hash-2">—</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LIVE DEMO -->
+    <section id="tab-demo" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h3>End-to-End Live Demo</h3>
+          <p>Runs the full workflow on the Python backend in one click: <strong>create sample &rarr; generate key &rarr; encrypt &rarr; decrypt &rarr; SHA-256 verify</strong>.</p>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-run-demo" class="btn btn-primary">Run End-to-End Demo</button>
+        </div>
+
+        <div id="demo-status" class="status-box hidden"></div>
+
+        <div id="demo-steps" class="demo-timeline hidden">
+          <div class="demo-step">
+            <span class="step-num">1</span>
+            <div class="step-body">
+              <strong>Sample File Created</strong> <span class="muted" id="demo-orig-meta"></span>
+              <pre id="demo-orig-text"></pre>
+            </div>
+          </div>
+          <div class="demo-step">
+            <span class="step-num">2</span>
+            <div class="step-body">
+              <strong>Secret Key Generated (Fernet)</strong>
+              <code id="demo-key"></code>
+            </div>
+          </div>
+          <div class="demo-step">
+            <span class="step-num">3</span>
+            <div class="step-body">
+              <strong>Encrypted Ciphertext (.enc)</strong> <span class="muted" id="demo-enc-meta"></span>
+              <code id="demo-ciphertext"></code>
+            </div>
+          </div>
+          <div class="demo-step">
+            <span class="step-num">4</span>
+            <div class="step-body">
+              <strong>Decrypted Output Restored</strong> <span class="muted" id="demo-dec-meta"></span>
+              <pre id="demo-restored-text"></pre>
+            </div>
+          </div>
+          <div class="demo-step">
+            <span class="step-num">5</span>
+            <div class="step-body">
+              <div class="result-headline">
+                <strong>SHA-256 Integrity Verification</strong>
+                <span id="demo-pill" class="pill pill-pass">PASS</span>
+              </div>
+              <div class="code-block">
+                <span class="code-label">Original Hash</span>
+                <code id="demo-hash-orig"></code>
+              </div>
+              <div class="code-block">
+                <span class="code-label">Decrypted Hash</span>
+                <code id="demo-hash-dec"></code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>File Encryption and Decryption Tool &bull; Domain: Cybersecurity &ndash; Cryptography and Data Security</span>
+      <span>Powered by Python &amp; <code>cryptography</code> (local server, no data leaves your machine)</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Generated keys and encrypted outputs (never commit secrets!)
+keys/*.key
+*.key
+*.enc
+*.sha256
+decrypted_*
+demo_output/
+
+# Python cache and virtual environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
