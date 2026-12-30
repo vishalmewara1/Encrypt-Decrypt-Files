@@ -393,6 +393,10 @@ class EncryptionWebHandler(BaseHTTPRequestHandler):
             )
 
 
+# Top-level entrypoint required by Vercel's Python runtime
+handler = EncryptionWebHandler
+
+
 def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Start the threaded local HTTP server."""
     server = ThreadingHTTPServer((host, port), EncryptionWebHandler)
